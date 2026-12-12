@@ -1,0 +1,7 @@
+kind: Fixes
+body: Pass `fill_nulls_with` from v2 semantic YAML metrics into `MetricTypeParams`
+  so it reaches the semantic manifest and MetricFlow can fill empty slices
+time: 2026-12-13T00:00:00.000000000Z
+custom:
+    Author: zuromu
+    Issue: "17461"
