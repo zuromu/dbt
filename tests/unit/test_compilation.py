@@ -193,3 +193,20 @@ class TestLinker:
             linker.dependency(l, r)
 
         assert linker.find_cycles() is None
+
+    def test__find_cycles__no_cycles_skips_cycle_walk(self, linker: Linker, mocker) -> None:
+        # nx.find_cycle without a source re-walks the shared subgraph from every
+        # root, so on large acyclic projects it is quadratic. An acyclic graph
+        # must be answered without starting that walk.
+        actual_deps = [("A", "B"), ("B", "C"), ("C", "D")]
+
+        for l, r in actual_deps:
+            linker.dependency(l, r)
+
+        find_cycle = mocker.patch(
+            "dbt.compilation.nx.find_cycle",
+            side_effect=AssertionError("nx.find_cycle must not run on an acyclic graph"),
+        )
+
+        assert linker.find_cycles() is None
+        find_cycle.assert_not_called()

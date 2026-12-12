@@ -1,0 +1,6 @@
+kind: Fixes
+body: Avoid quadratic work on large projects when checking the graph for cycles and when processing unit tests
+time: 2026-12-12T17:48:00.000000+00:00
+custom:
+    Author: zuromu
+    Issue: "17499"

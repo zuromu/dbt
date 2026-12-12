@@ -94,6 +94,30 @@ class TestPartialParse:
         assert not is_partial_parsable
 
 
+class TestProcessUnitTests:
+    def test_model_version_map_is_built_once(self, mocker: MockerFixture, mock_project) -> None:
+        loader = ManifestLoader(mock_project, {})
+
+        unit_tests = {}
+        for unique_id in ("unit_test.pkg.model_a", "unit_test.pkg.model_b"):
+            unit_test = MagicMock()
+            unit_test.created_at = loader.started_at + 1
+            unit_tests[unique_id] = unit_test
+        loader.manifest.unit_tests = unit_tests
+
+        # A project without versioned models gets an empty map back. That must
+        # not make the loader rebuild it for every unit test.
+        build_versions = mocker.patch(
+            "dbt.parser.manifest._build_model_names_to_versions", return_value={}
+        )
+        process = mocker.patch("dbt.parser.manifest.process_models_for_unit_test")
+
+        loader.process_unit_tests()
+
+        build_versions.assert_called_once()
+        assert process.call_count == 2
+
+
 class TestFailedPartialParse:
     @patch("dbt.tracking.track_partial_parser")
     @patch("dbt.tracking.active_user")
